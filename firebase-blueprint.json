@@ -1,0 +1,43 @@
+{
+  "entities": {
+    "match": {
+      "title": "Match",
+      "description": "A live or completed sports match.",
+      "type": "object",
+      "properties": {
+        "tournamentName": { "type": "string" },
+        "sport": { "type": "string", "enum": ["CRICKET", "VOLLEYBALL", "KABADDI"] },
+        "teamA": { "type": "string" },
+        "teamB": { "type": "string" },
+        "status": { "type": "string", "enum": ["UPCOMING", "LIVE", "COMPLETED"] },
+        "scorerId": { "type": "string" },
+        "score": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tournamentName", "sport", "teamA", "teamB", "status", "createdAt"]
+    },
+    "player": {
+      "title": "Player",
+      "description": "A player in the scouting pool.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "stats": { "type": "object" },
+        "imageUrl": { "type": "string" }
+      },
+      "required": ["name", "role"]
+    }
+  },
+  "firestore": {
+    "/matches/{matchId}": {
+      "schema": "match",
+      "description": "Collection of all matches."
+    },
+    "/players/{playerId}": {
+      "schema": "player",
+      "description": "Collection of all players in the scout pool."
+    }
+  }
+}

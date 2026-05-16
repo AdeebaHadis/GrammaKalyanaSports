@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == "1hk22cs007@hkbk.edu.in" ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Matches
+    match /matches/{matchId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidId(matchId);
+      allow delete: if isAdmin();
+      
+      function isValidMatch(data) {
+        return data.tournamentName is string && data.tournamentName.size() <= 100 &&
+               data.sport in ["CRICKET", "VOLLEYBALL", "KABADDI"] &&
+               data.teamA is string && data.teamA.size() <= 50 &&
+               data.teamB is string && data.teamB.size() <= 50 &&
+               data.status in ["UPCOMING", "LIVE", "COMPLETED"];
+      }
+
+      allow update: if isSignedIn() && (
+        isAdmin() || (resource.data.scorerId == request.auth.uid)
+      ) && isValidMatch(request.resource.data);
+    }
+
+    // Players
+    match /players/{playerId} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidId(playerId);
+    }
+
+    // Admins collection
+    match /admins/{userId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+  }
+}
